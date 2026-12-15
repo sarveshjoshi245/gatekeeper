@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gatekeeper - API Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #070d18;
+    --bg-soft:   #0b1424;
+    --panel:     #0e1a2e;
+    --panel-2:   #122239;
+    --line:      #1c2f4a;
+    --line-soft: #16263e;
+    --ink:       #eef4ff;
+    --body:      #b9c7dd;
+    --muted:     #7b8da8;
+    --accent:    #2dd4bf;
+    --accent-2:  #10b981;
+    --blue:      #60a5fa;
+    --amber:     #fbbf24;
+    --red:       #f87171;
+    --purple:    #c084fc;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(52% 36% at 88% -8%, rgba(45, 212, 191, 0.14), transparent 62%),
+      radial-gradient(40% 30% at 0% 0%, rgba(96, 165, 250, 0.10), transparent 60%),
+      var(--bg);
+  }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  .hidden { display: none !important; }
+  .mono { font-family: var(--mono); }
+  ::selection { background: rgba(45, 212, 191, 0.30); }
+
+  /* ---------------- Buttons ---------------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid transparent; border-radius: 9px;
+    padding: 9px 15px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary {
+    color: #04201c;
+    background: linear-gradient(180deg, #5eead4, #2dd4bf);
+    box-shadow: 0 8px 22px -10px rgba(45, 212, 191, 0.75);
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost {
+    color: var(--body); background: rgba(18, 34, 57, 0.55); border-color: var(--line);
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: #2a4468; background: rgba(24, 43, 71, 0.85); }
+  .btn-danger {
+    color: #fecaca; background: rgba(248, 113, 113, 0.10); border-color: rgba(248, 113, 113, 0.30);
+  }
+  .btn-danger:hover { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.50); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 8px; border: 1px solid var(--line); background: rgba(18, 34, 57, 0.6);
+    color: var(--body); font-size: 18px; line-height: 1;
+  }
+  .icon-btn:hover { color: var(--ink); border-color: #2a4468; }
+  .link-btn {
+    border: 0; background: none; color: var(--accent); font-size: 12.5px; font-weight: 600; padding: 4px 2px;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* ---------------- Login ---------------- */
+  .login-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+  .login-hero {
+    position: relative;
+    padding: clamp(32px, 5vw, 72px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+    border-right: 1px solid var(--line-soft);
+    background:
+      radial-gradient(70% 50% at 10% 0%, rgba(45, 212, 191, 0.16), transparent 60%),
+      linear-gradient(180deg, #0a1526, #070d18);
+    overflow: hidden;
+  }
+  .login-hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(70% 70% at 30% 30%, black, transparent 85%);
+    pointer-events: none;
+  }
+  .brand {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 11px;
+    font-weight: 800; letter-spacing: 0.16em; font-size: 14px; color: var(--ink);
+  }
+  .brand-mark {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(160deg, #5eead4, #0d9488);
+    color: #032019; box-shadow: 0 10px 26px -12px rgba(45, 212, 191, 0.8);
+  }
+  .hero-copy { position: relative; z-index: 1; max-width: 560px; }
+  .eyebrow {
+    margin: 0 0 12px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .hero-copy h1 {
+    margin: 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 800;
+  }
+  .hero-copy h1 span { color: var(--accent); }
+  .hero-copy p { margin: 18px 0 0; color: var(--body); font-size: 16px; line-height: 1.65; max-width: 480px; }
+  .hero-points { position: relative; z-index: 1; display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .hero-points li { display: flex; gap: 10px; align-items: flex-start; color: var(--body); font-size: 14px; }
+  .hero-points svg { flex: none; margin-top: 2px; color: var(--accent); }
+  .hero-foot { position: relative; z-index: 1; color: var(--muted); font-size: 12.5px; }
+
+  .login-card-wrap { display: grid; place-items: center; padding: clamp(24px, 5vw, 64px); }
+  .login-card {
+    width: min(430px, 100%);
+    background: linear-gradient(180deg, rgba(18, 34, 57, 0.92), rgba(12, 23, 41, 0.92));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+  }
+  .login-card h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.03em; }
+  .login-card > p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--body); letter-spacing: 0.02em; }
+  input, select {
+    width: 100%; color: var(--ink);
+    background: rgba(7, 13, 24, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 11px 12px; font-size: 14px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15); }
+  input::placeholder { color: #5b6e8a; }
+  input:disabled { opacity: 0.7; }
+  select option { background: #0e1a2e; color: var(--ink); }
+  .login-form { display: grid; gap: 15px; }
+  .form-error { min-height: 18px; color: var(--red); font-size: 13px; }
+  .demo-block { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+  .demo-block p { margin: 0 0 10px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .demo-chip {
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    border: 1px solid var(--line); background: rgba(18, 34, 57, 0.55);
+    border-radius: 10px; padding: 8px 11px; text-align: left;
+    color: var(--ink); font-size: 12.5px; font-weight: 600;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .demo-chip:hover { border-color: var(--accent); background: rgba(45, 212, 191, 0.08); }
+  .demo-chip span { color: var(--muted); font-weight: 500; font-size: 11px; }
+  .login-footnote { margin-top: 18px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* ---------------- App shell ---------------- */
+  .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+
+  .sidebar {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 22px 16px 18px;
+    background: linear-gradient(180deg, #0a1424, #070d18);
+    border-right: 1px solid var(--line-soft);
+  }
+  .sidebar .brand { padding: 0 8px 20px; font-size: 13px; }
+  .nav-label { margin: 8px 10px 8px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .nav { display: grid; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; padding: 10px 11px; border-radius: 9px;
+    border: 1px solid transparent; background: transparent;
+    color: var(--body); font-size: 13.5px; font-weight: 600; text-align: left;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .nav-item svg { flex: none; opacity: 0.8; }
+  .nav-item:hover { background: rgba(18, 34, 57, 0.6); color: var(--ink); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(45, 212, 191, 0.16), rgba(45, 212, 191, 0.04));
+    border-color: rgba(45, 212, 191, 0.28); color: #d7fff8;
+  }
+  .nav-item.active svg { color: var(--accent); opacity: 1; }
+  .sidebar-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .user-card { display: flex; align-items: center; gap: 10px; padding: 6px 4px 12px; }
+  .avatar {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: linear-gradient(160deg, #1d3a5f, #122239); border: 1px solid var(--line);
+    font-weight: 800; font-size: 13px; color: var(--accent);
+  }
+  .user-meta { min-width: 0; }
+  .user-meta strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-meta span { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: 0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-foot .btn { width: 100%; }
+
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px clamp(18px, 3.6vw, 42px);
+    background: rgba(7, 13, 24, 0.78);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .topbar-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--body); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11.5px; font-weight: 600; color: var(--body);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px;
+    background: rgba(18, 34, 57, 0.5);
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15); }
+  .chip.on .dot { background: var(--accent-2); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+
+  .content { padding: clamp(22px, 3.4vw, 40px); display: grid; gap: 26px; }
+  .view { display: grid; gap: 22px; }
+  .view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .view-head h1 { margin: 6px 0 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.04em; font-weight: 800; }
+  .view-head .sub { margin: 7px 0 0; color: var(--muted); font-size: 14px; max-width: 620px; line-height: 1.55; }
+  .view-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .filter-select { width: auto; min-width: 170px; padding: 9px 12px; font-size: 13px; }
+
+  /* ---------------- Stats ---------------- */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .stat-card {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, rgba(18, 34, 57, 0.86), rgba(11, 20, 36, 0.86));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+  }
+  .stat-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+    opacity: 0.85;
+  }
+  .stat-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .stat-value { margin-top: 10px; font-size: 34px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .stat-sub { margin-top: 8px; font-size: 12.5px; color: var(--body); }
+
+  .overview-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  .panel {
+    background: linear-gradient(180deg, rgba(18, 34, 57, 0.72), rgba(11, 20, 36, 0.72));
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+    min-width: 0;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.02em; font-weight: 700; }
+  .activity { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .activity li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+  .activity li:last-child { border-bottom: 0; }
+  .activity .dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.12); }
+  .activity p { margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+  .activity .meta { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+  .bars { display: grid; gap: 14px; }
+  .bar-row { display: grid; gap: 6px; }
+  .bar-row .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--body); }
+  .bar-row .bar-top strong { color: var(--ink); font-weight: 600; }
+  .bar-track { height: 8px; border-radius: 999px; background: rgba(7, 13, 24, 0.75); border: 1px solid var(--line-soft); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #2dd4bf); }
+
+  /* ---------------- Tables ---------------- */
+  .table-card {
+    background: linear-gradient(180deg, rgba(18, 34, 57, 0.7), rgba(11, 20, 36, 0.7));
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 780px; }
+  thead th {
+    padding: 12px 16px; text-align: left; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; background: rgba(7, 13, 24, 0.45); border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; font-size: 13.5px; color: var(--body); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: rgba(45, 212, 191, 0.035); }
+  .cell-title { color: var(--ink); font-weight: 600; font-size: 13.5px; }
+  .cell-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
+  .url { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--body); font-size: 12px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  td.actions-cell { text-align: right; }
+  .empty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------------- Badges ---------------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge.ok { color: #a7f3d0; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.30); }
+  .badge.warn { color: #fde68a; background: rgba(251, 191, 36, 0.10); border-color: rgba(251, 191, 36, 0.30); }
+  .badge.mute { color: #94a3b8; background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.25); }
+  .badge.info { color: #bfdbfe; background: rgba(96, 165, 250, 0.12); border-color: rgba(96, 165, 250, 0.30); }
+  .badge.plan { color: #ddd6fe; background: rgba(192, 132, 252, 0.10); border-color: rgba(192, 132, 252, 0.28); }
+  .method { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; }
+  .m-get { color: #93c5fd; background: rgba(96, 165, 250, 0.13); border-color: rgba(96, 165, 250, 0.30); }
+  .m-post { color: #86efac; background: rgba(16, 185, 129, 0.13); border-color: rgba(16, 185, 129, 0.30); }
+  .m-put { color: #fde68a; background: rgba(251, 191, 36, 0.11); border-color: rgba(251, 191, 36, 0.30); }
+  .m-patch { color: #ddd6fe; background: rgba(192, 132, 252, 0.12); border-color: rgba(192, 132, 252, 0.30); }
+  .m-delete { color: #fecaca; background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.30); }
+
+  /* ---------------- Events ---------------- */
+  .event-list { display: grid; gap: 10px; }
+  .event-card {
+    display: grid; grid-template-columns: auto 1fr; gap: 14px;
+    padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px;
+    background: linear-gradient(180deg, rgba(18, 34, 57, 0.7), rgba(11, 20, 36, 0.7));
+  }
+  .event-badge {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.25); color: var(--accent);
+  }
+  .event-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .event-top strong { font-size: 13.5px; }
+  .event-detail { margin: 6px 0 0; color: var(--body); font-size: 13px; line-height: 1.45; }
+  .event-meta { margin-top: 7px; color: var(--muted); font-size: 11.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .event-meta .sep { opacity: 0.5; }
+  .banner {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    border: 1px solid rgba(251, 191, 36, 0.25); background: rgba(251, 191, 36, 0.07); color: #fde68a;
+  }
+  .banner.on { border-color: rgba(45, 212, 191, 0.28); background: rgba(45, 212, 191, 0.07); color: #ccfbf1; }
+  .banner strong { color: var(--ink); }
+
+  /* ---------------- Modal ---------------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center; padding: 20px;
+    background: rgba(3, 7, 14, 0.72); backdrop-filter: blur(6px);
+  }
+  .modal-card {
+    width: min(600px, 100%); max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(180deg, #12233b, #0c1729);
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+    animation: pop .16s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+  .modal-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
+  .modal-head .eyebrow { margin-bottom: 6px; }
+  .modal-text { margin: 0 0 16px; color: var(--body); font-size: 13.5px; line-height: 1.55; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .check-field { justify-content: flex-end; }
+  .check { display: inline-flex; align-items: center; gap: 9px; color: var(--body); font-size: 13.5px; font-weight: 600; padding-bottom: 11px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: #2dd4bf; }
+
+  .version-list { display: grid; gap: 12px; }
+  .version-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(7, 13, 24, 0.45); }
+  .version-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .version-top strong { font-size: 13px; }
+  .version-meta { color: var(--muted); font-size: 11.5px; }
+  .version-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .version-grid div { display: grid; gap: 5px; min-width: 0; }
+  .version-grid label { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .version-grid span { font-size: 12.5px; color: var(--body); word-break: break-all; }
+
+  /* ---------------- Toast ---------------- */
+  .toast-root { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: grid; gap: 8px; }
+  .toast {
+    padding: 11px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    background: #10233c; border: 1px solid rgba(45, 212, 191, 0.35); color: #d7fff8;
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
+    animation: pop .16s ease-out;
+  }
+  .toast.err { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+  /* ---------------- Responsive ---------------- */
+  @media (max-width: 1020px) {
+    .login-shell { grid-template-columns: 1fr; }
+    .login-hero { border-right: 0; border-bottom: 1px solid var(--line-soft); padding: 30px 24px; gap: 22px; }
+    .hero-points { display: none; }
+    .hero-foot { display: none; }
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+    .sidebar .brand { padding: 0 6px 0 0; }
+    .nav-label { display: none; }
+    .nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+    .nav-item { width: auto; padding: 8px 10px; font-size: 12.5px; }
+    .nav-item svg { display: none; }
+    .sidebar-foot { margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px; }
+    .user-card { padding: 0; }
+    .user-meta { display: none; }
+    .sidebar-foot .btn { width: auto; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="login-shell">
+  <section class="login-hero">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg>
+      </span>
+      GATEKEEPER
+    </div>
+
+    <div class="hero-copy">
+      <p class="eyebrow">Multi-tenant API management</p>
+      <h1>One control plane<br/>for every <span>tenant</span>.</h1>
+      <p>Version every route change, keep an immutable audit trail, and broadcast configuration updates as events. Secured with JWT and role-based access.</p>
+      <ul class="hero-points">
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+          <span>JWT authentication with admin, operator and viewer roles</span>
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+          <span>Full version history for every API route configuration</span>
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+          <span>Append-only audit log and Kafka-ready configuration events</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="hero-foot">Gatekeeper &middot; Spring Boot 4 &middot; Java 21</div>
+  </section>
+
+  <section class="login-card-wrap">
+    <div class="login-card">
+      <h2>Sign in</h2>
+      <p>Use a demo account below to explore the control plane.</p>
+      <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="admin" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="........" required />
+        </div>
+        <div id="loginError" class="form-error"></div>
+        <button id="loginBtn" class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+
+      <div class="demo-block">
+        <p>Demo accounts</p>
+        <div class="demo-row">
+          <button class="demo-chip" type="button" onclick="fillLogin('admin','admin123')">Admin <span>full access</span></button>
+          <button class="demo-chip" type="button" onclick="fillLogin('operator','operator123')">Operator <span>create &amp; edit</span></button>
+          <button class="demo-chip" type="button" onclick="fillLogin('viewer','viewer123')">Viewer <span>read only</span></button>
+        </div>
+        <p class="login-footnote">Roles are enforced server-side on every request, not just hidden in the UI. Click a chip to fill the form.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg>
+      </span>
+      GATEKEEPER
+    </div>
+
+    <p class="nav-label">Control plane</p>
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview" onclick="go('overview')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-view="tenants" onclick="go('tenants')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l7-2v18"/><path d="M11 9h7a2 2 0 0 1 2 2v10"/><path d="M3 21h18"/><path d="M7 8h1M7 12h1M7 16h1M15 13h1M15 17h1"/></svg>
+        Tenants
+      </button>
+      <button class="nav-item" data-view="routes" onclick="go('routes')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5"/></svg>
+        Routes
+      </button>
+      <button class="nav-item" data-view="audit" onclick="go('audit')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h12M8 10h12M8 16h12"/><path d="M4 4h.01M4 10h.01M4 16h.01"/></svg>
+        Audit Log
+      </button>
+      <button class="nav-item" data-view="events" onclick="go('events')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+        Event Stream
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-card">
+        <span class="avatar" id="userAvatar">?</span>
+        <div class="user-meta">
+          <strong id="userName">-</strong>
+          <span id="userRole">-</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout(false)">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title" id="topbarTitle">Overview</span>
+      <div class="topbar-right">
+        <span class="chip" id="kafkaChip"><span class="dot"></span> Events: in-memory</span>
+        <button class="btn btn-ghost btn-sm" onclick="manualRefresh()">Refresh</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Overview -->
+      <section id="view-overview" class="view">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Control plane</p>
+            <h1 id="overviewTitle">Platform overview</h1>
+            <p class="sub">Live snapshot of tenants, route configuration and recent control-plane activity.</p>
+          </div>
+        </div>
+        <div id="overviewContent"></div>
+      </section>
+
+      <!-- Tenants -->
+      <section id="view-tenants" class="view hidden">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Isolation</p>
+            <h1>Tenants</h1>
+            <p class="sub">Every tenant owns its own route configuration and change history.</p>
+          </div>
+          <div class="view-tools">
+            <button class="btn btn-primary" id="newTenantBtn" onclick="openTenantModal()">+ New tenant</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tenant</th>
+                  <th>Plan</th>
+                  <th>Status</th>
+                  <th>Owner</th>
+                  <th>Routes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tenantsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Routes -->
+      <section id="view-routes" class="view hidden">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Configuration</p>
+            <h1>API Routes</h1>
+            <p class="sub">Each update creates a new immutable version, an audit entry and a configuration event.</p>
+          </div>
+          <div class="view-tools">
+            <select class="filter-select" id="routeTenantFilter" onchange="setRouteFilter(this.value)"></select>
+            <button class="btn btn-primary" id="newRouteBtn" onclick="openRouteModal()">+ New route</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Method</th>
+                  <th>Tenant</th>
+                  <th>Upstream</th>
+                  <th>Rate limit</th>
+                  <th>Status</th>
+                  <th>Ver.</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="routesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section id="view-audit" class="view hidden">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Accountability</p>
+            <h1>Audit Log</h1>
+            <p class="sub">Every authentication and configuration change, attributed to an actor and timestamped.</p>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Events -->
+      <section id="view-events" class="view hidden">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Integrations</p>
+            <h1>Event Stream</h1>
+            <p class="sub">Configuration changes fan out as events for downstream gateways, caches and analytics.</p>
+          </div>
+        </div>
+        <div id="eventsBanner"></div>
+        <div class="event-list" id="eventsList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ================= MODAL & TOASTS ================= -->
+<div id="modalRoot" class="modal-backdrop hidden" onclick="if (event.target === this) closeModal()">
+  <div class="modal-card" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toastRoot" class="toast-root"></div>
+
+<script>
+  /* =========================================================================
+     State + helpers
+     ========================================================================= */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const store = {
+    get token() { return localStorage.getItem('gk_token'); },
+    set token(v) { v ? localStorage.setItem('gk_token', v) : localStorage.removeItem('gk_token'); },
+    get user() { try { return JSON.parse(localStorage.getItem('gk_user') || 'null'); } catch { return null; } },
+    set user(v) { v ? localStorage.setItem('gk_user', JSON.stringify(v)) : localStorage.removeItem('gk_user'); }
+  };
+
+  const state = {
+    view: 'overview',
+    stats: null,
+    tenants: [],
+    routes: [],
+    audit: [],
+    events: [],
+    routeFilter: 'all'
+  };
+  let editingTenant = null;
+  let editingRoute = null;
+  let confirmHandler = null;
+
+  const METHOD_CLASS = { GET: 'm-get', POST: 'm-post', PUT: 'm-put', PATCH: 'm-patch', DELETE: 'm-delete' };
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  function roles() { return (store.user && store.user.roles) || []; }
+  function isAdmin() { return roles().includes('ROLE_ADMIN'); }
+  function canWrite() { return isAdmin() || roles().includes('ROLE_OPERATOR'); }
+
+  function timeAgo(iso) {
+    if (!iso) return '';
+    const t = new Date(iso).getTime();
+    if (Number.isNaN(t)) return '';
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 45) return 'just now';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + 'h ago';
+    const d = Math.floor(h / 24);
+    if (d < 30) return d + 'd ago';
+    return new Date(t).toLocaleDateString();
+  }
+  function fullTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
+  }
+
+  async function api(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (store.token) headers['Authorization'] = 'Bearer ' + store.token;
+    const res = await fetch(path, {
+      method: options.method || 'GET',
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined
+    });
+    if (res.status === 401 && store.token) {
+      logout(true);
+      throw new Error('Session expired. Please sign in again.');
+    }
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch { data = text; } }
+    if (!res.ok) {
+      const message = (data && (data.message || data.error)) || `Request failed (${res.status})`;
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  function toast(message, isError = false) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (isError ? ' err' : '');
+    el.textContent = message;
+    $('#toastRoot').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2800);
+  }
+
+  /* =========================================================================
+     Auth
+     ========================================================================= */
+  function fillLogin(username, password) {
+    $('#loginUser').value = username;
+    $('#loginPass').value = password;
+    $('#loginError').textContent = '';
+    $('#loginPass').focus();
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const username = $('#loginUser').value.trim();
+    const password = $('#loginPass').value;
+    const errorEl = $('#loginError');
+    const btn = $('#loginBtn');
+    errorEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    try {
+      const res = await api('/api/auth/login', { method: 'POST', body: { username, password } });
+      store.token = res.accessToken;
+      store.user = { username: res.username, roles: res.roles || [] };
+      $('#loginPass').value = '';
+      await enterApp();
+    } catch (ex) {
+      errorEl.textContent = ex.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    }
+  }
+
+  function logout(expired) {
+    store.token = null;
+    store.user = null;
+    closeModal();
+    $('#appView').classList.add('hidden');
+    $('#loginView').classList.remove('hidden');
+    if (expired) $('#loginError').textContent = 'Your session expired. Please sign in again.';
+  }
+
+  async function enterApp() {
+    $('#loginView').classList.add('hidden');
+    $('#appView').classList.remove('hidden');
+    renderUser();
+    go('overview');
+    await refreshAll();
+  }
+
+  function renderUser() {
+    const user = store.user;
+    if (!user) return;
+    $('#userName').textContent = user.username;
+    $('#userAvatar').textContent = (user.username || '?').slice(0, 1).toUpperCase();
+    $('#userRole').textContent = roles().map((r) => r.replace('ROLE_', '')).join(' - ');
+    const avatar = $('#userAvatar');
+    avatar.style.color = isAdmin() ? '#5eead4' : roles().includes('ROLE_OPERATOR') ? '#93c5fd' : '#cbd5e1';
+    $('#overviewTitle').textContent = isAdmin() ? 'Platform overview' : (roles().includes('ROLE_OPERATOR') ? 'Operations overview' : 'Read-only overview');
+  }
+
+  /* =========================================================================
+     Navigation + data
+     ========================================================================= */
+  const VIEW_TITLES = { overview: 'Overview', tenants: 'Tenants', routes: 'Routes', audit: 'Audit Log', events: 'Event Stream' };
+
+  function go(view) {
+    state.view = view;
+    $$('.view').forEach((el) => el.classList.add('hidden'));
+    const target = $('#view-' + view);
+    if (target) target.classList.remove('hidden');
+    $$('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.view === view));
+    $('#topbarTitle').textContent = VIEW_TITLES[view] || 'Overview';
+    renderAll();
+  }
+
+  async function refreshAll() {
+    try {
+      const [stats, tenants, routes, audit, events] = await Promise.all([
+        api('/api/dashboard'),
+        api('/api/tenants'),
+        api('/api/routes'),
+        api('/api/audit?limit=100'),
+        api('/api/events')
+      ]);
+      state.stats = stats;
+      state.tenants = Array.isArray(tenants) ? tenants : [];
+      state.routes = Array.isArray(routes) ? routes : [];
+      state.audit = Array.isArray(audit) ? audit : [];
+      state.events = Array.isArray(events) ? events : [];
+      renderAll();
+    } catch (ex) {
+      toast(ex.message, true);
+    }
+  }
+
+  function manualRefresh() {
+    refreshAll().then(() => toast('Dashboard refreshed'));
+  }
+
+  function renderAll() {
+    if (!store.user) return;
+    renderKafkaChip();
+    renderOverview();
+    renderTenants();
+    renderRoutes();
+    renderAudit();
+    renderEvents();
+    applyRoleVisibility();
+  }
+
+  function applyRoleVisibility() {
+    const newTenant = $('#newTenantBtn');
+    const newRoute = $('#newRouteBtn');
+    if (newTenant) newTenant.classList.toggle('hidden', !canWrite());
+    if (newRoute) newRoute.classList.toggle('hidden', !canWrite());
+  }
+
+  function renderKafkaChip() {
+    const chip = $('#kafkaChip');
+    if (!chip || !state.stats) return;
+    chip.classList.toggle('on', !!state.stats.kafkaEnabled);
+    chip.innerHTML = '<span class="dot"></span> ' + (state.stats.kafkaEnabled ? 'Kafka: publishing' : 'Events: in-memory');
+  }
+
+  /* =========================================================================
+     Overview
+     ========================================================================= */
+  function renderOverview() {
+    const s = state.stats;
+    const root = $('#overviewContent');
+    if (!s) { root.innerHTML = ''; return; }
+
+    const cards = [
+      { label: 'Tenants', value: s.tenantCount, sub: `${s.activeTenantCount} active`, icon: 'tenants' },
+      { label: 'Routes', value: s.routeCount, sub: `${s.enabledRouteCount} enabled`, icon: 'routes' },
+      { label: 'Audit entries', value: s.auditCount, sub: 'attributed & timestamped', icon: 'audit' },
+      { label: 'Config events', value: s.eventCount, sub: s.kafkaEnabled ? 'Kafka publishing on' : 'captured in memory', icon: 'events' }
+    ];
+
+    const cardsHtml = cards.map((c) => `
+      <div class="stat-card">
+        <div class="stat-label">${esc(c.label)}</div>
+        <div class="stat-value">${esc(c.value)}</div>
+        <div class="stat-sub">${esc(c.sub)}</div>
+      </div>`).join('');
+
+    const activity = state.audit.slice(0, 6).map((a) => `
+      <li>
+        <span class="dot"></span>
+        <div>
+          <p>${esc(a.summary)}</p>
+          <div class="meta">${esc(a.actor)} &middot; ${esc(a.action)} &middot; ${esc(timeAgo(a.timestamp))}</div>
+        </div>
+      </li>`).join('') || '<li><div><p>No activity yet.</p></div></li>';
+
+    const maxRoutes = Math.max(1, ...state.tenants.map((t) => t.routeCount));
+    const bars = state.tenants.map((t) => `
+      <div class="bar-row">
+        <div class="bar-top"><strong>${esc(t.name)}</strong><span>${t.routeCount} route${t.routeCount === 1 ? '' : 's'}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width: ${Math.max(6, Math.round((t.routeCount / maxRoutes) * 100))}%"></div></div>
+      </div>`).join('') || '<p class="modal-text">No tenants yet.</p>';
+
+    root.innerHTML = `
+      <div class="stats-grid">${cardsHtml}</div>
+      <div class="overview-grid" style="margin-top:16px">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Recent activity</h2>
+            <button class="link-btn" onclick="go('audit')">View audit log</button>
+          </div>
+          <ul class="activity">${activity}</ul>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Routes per tenant</h2>
+            <button class="link-btn" onclick="go('routes')">Open routes</button>
+          </div>
+          <div class="bars">${bars}</div>
+        </section>
+      </div>`;
+  }
+
+  /* =========================================================================
+     Tenants
+     ========================================================================= */
+  function renderTenants() {
+    const body = $('#tenantsBody');
+    if (!body) return;
+    if (!state.tenants.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty">No tenants yet. Create one to start configuring routes.</td></tr>';
+      return;
+    }
+    body.innerHTML = state.tenants.map((t) => {
+      const status = t.status === 'ACTIVE' ? '<span class="badge ok">Active</span>' : '<span class="badge warn">Suspended</span>';
+      const actions = [
+        `<button class="btn btn-ghost btn-sm" onclick="openRoutesForTenant(${t.id})">Routes</button>`,
+        canWrite() ? `<button class="btn btn-ghost btn-sm" onclick="openTenantModal(${t.id})">Edit</button>` : '',
+        isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="deleteTenant(${t.id})">Delete</button>` : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <tr>
+          <td>
+            <div class="cell-title">${esc(t.name)}</div>
+            <span class="cell-sub mono">${esc(t.slug)}</span>
+          </td>
+          <td><span class="badge plan">${esc(t.plan)}</span></td>
+          <td>${status}</td>
+          <td>${esc(t.ownerEmail)}</td>
+          <td><span class="badge info">${t.routeCount}</span></td>
+          <td class="actions-cell"><div class="actions">${actions}</div></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openRoutesForTenant(tenantId) {
+    state.routeFilter = String(tenantId);
+    go('routes');
+  }
+
+  function openTenantModal(id) {
+    const t = id ? state.tenants.find((x) => x.id === id) : null;
+    editingTenant = t || null;
+    const plans = ['FREE', 'GROWTH', 'ENTERPRISE'];
+    const planOptions = plans.map((p) => `<option ${(t ? t.plan === p : p === 'GROWTH') ? 'selected' : ''}>${p}</option>`).join('');
+    openModal(`
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">${t ? 'Edit tenant' : 'New tenant'}</p>
+          <h2>${t ? esc(t.name) : 'Add a tenant'}</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <form class="form-grid" onsubmit="submitTenantForm(event)">
+        <div class="field full">
+          <label for="tName">Name</label>
+          <input id="tName" required value="${t ? esc(t.name) : ''}" placeholder="Acme Payments" />
+        </div>
+        <div class="field">
+          <label for="tSlug">Slug</label>
+          <input id="tSlug" value="${t ? esc(t.slug) : ''}" placeholder="auto from name" />
+        </div>
+        <div class="field">
+          <label for="tOwner">Owner email</label>
+          <input id="tOwner" type="email" required value="${t ? esc(t.ownerEmail) : ''}" placeholder="ops@company.io" />
+        </div>
+        <div class="field">
+          <label for="tPlan">Plan</label>
+          <select id="tPlan">${planOptions}</select>
+        </div>
+        <div class="field">
+          <label for="tStatus">Status</label>
+          <select id="tStatus">
+            <option ${t && t.status === 'SUSPENDED' ? '' : 'selected'}>ACTIVE</option>
+            <option ${t && t.status === 'SUSPENDED' ? 'selected' : ''}>SUSPENDED</option>
+          </select>
+        </div>
+        <div id="modalError" class="form-error full"></div>
+        <div class="modal-actions full">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button id="modalSubmit" type="submit" class="btn btn-primary">${t ? 'Save changes' : 'Create tenant'}</button>
+        </div>
+      </form>`);
+  }
+
+  async function submitTenantForm(event) {
+    event.preventDefault();
+    const wasEdit = !!editingTenant;
+    const tenantId = editingTenant && editingTenant.id;
+    const body = {
+      name: $('#tName').value.trim(),
+      slug: $('#tSlug').value.trim(),
+      ownerEmail: $('#tOwner').value.trim(),
+      plan: $('#tPlan').value,
+      status: $('#tStatus').value
+    };
+    if (!body.slug) delete body.slug;
+    const btn = $('#modalSubmit');
+    const err = $('#modalError');
+    err.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+      if (wasEdit) await api(`/api/tenants/${tenantId}`, { method: 'PUT', body });
+      else await api('/api/tenants', { method: 'POST', body });
+      closeModal();
+      toast(wasEdit ? 'Tenant updated' : 'Tenant created');
+      await refreshAll();
+    } catch (ex) {
+      err.textContent = ex.message;
+      if (btn) { btn.disabled = false; btn.textContent = wasEdit ? 'Save changes' : 'Create tenant'; }
+    }
+  }
+
+  function deleteTenant(id) {
+    const t = state.tenants.find((x) => x.id === id);
+    if (!t) return;
+    openConfirm(`Delete ${t.name}?`, `Tenant "${t.slug}" and its ${t.routeCount} route(s) plus version history will be permanently removed.`, async () => {
+      await api(`/api/tenants/${id}`, { method: 'DELETE' });
+      if (state.routeFilter === String(id)) state.routeFilter = 'all';
+      toast('Tenant deleted');
+      await refreshAll();
+    });
+  }
+
+  /* =========================================================================
+     Routes
+     ========================================================================= */
+  function setRouteFilter(value) {
+    state.routeFilter = value;
+    renderRoutes();
+  }
+
+  function renderRoutes() {
+    const filter = $('#routeTenantFilter');
+    if (filter) {
+      filter.innerHTML = '<option value="all">All tenants</option>' + state.tenants.map((t) =>
+        `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+      const valid = state.routeFilter === 'all' || state.tenants.some((t) => String(t.id) === state.routeFilter);
+      if (!valid) state.routeFilter = 'all';
+      filter.value = state.routeFilter;
+    }
+
+    const body = $('#routesBody');
+    if (!body) return;
+    const list = state.routeFilter === 'all'
+      ? state.routes
+      : state.routes.filter((r) => String(r.tenantId) === state.routeFilter);
+
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="8" class="empty">No routes configured for this selection.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = list.map((r) => {
+      const actions = [
+        `<button class="btn btn-ghost btn-sm" onclick="showVersions(${r.id})">History</button>`,
+        canWrite() ? `<button class="btn btn-ghost btn-sm" onclick="openRouteModal(${r.id})">Edit</button>` : '',
+        isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="deleteRoute(${r.id})">Delete</button>` : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <tr>
+          <td>
+            <div class="cell-title">${esc(r.name)}</div>
+            <span class="cell-sub mono">${esc(r.path)}</span>
+          </td>
+          <td><span class="badge method ${METHOD_CLASS[r.method] || ''}">${esc(r.method)}</span></td>
+          <td>
+            <div class="cell-title" style="font-weight:500">${esc(r.tenantName)}</div>
+            <span class="cell-sub mono">${esc(r.tenantSlug)}</span>
+          </td>
+          <td><div class="url mono" title="${esc(r.upstreamUrl)}">${esc(r.upstreamUrl)}</div></td>
+          <td class="mono">${r.rateLimitPerMinute}/min</td>
+          <td>${r.enabled ? '<span class="badge ok">Enabled</span>' : '<span class="badge mute">Disabled</span>'}</td>
+          <td><span class="badge info">v${r.version}</span></td>
+          <td class="actions-cell"><div class="actions">${actions}</div></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openRouteModal(id, tenantId) {
+    const r = id ? state.routes.find((x) => x.id === id) : null;
+    editingRoute = r || null;
+    if (!r && !state.tenants.length) {
+      toast('Create a tenant before adding routes', true);
+      return;
+    }
+
+    const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+    let tenantField;
+    if (r) {
+      tenantField = `<input value="${esc(r.tenantName)} (${esc(r.tenantSlug)})" disabled />`;
+    } else {
+      const preferred = tenantId ? String(tenantId) : (state.routeFilter !== 'all' ? state.routeFilter : '');
+      tenantField = `<select id="rTenant">` + state.tenants.map((t) =>
+        `<option value="${t.id}" ${String(t.id) === preferred ? 'selected' : ''}>${esc(t.name)}</option>`).join('') + `</select>`;
+    }
+
+    openModal(`
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">${r ? 'Edit route' : 'New route'}</p>
+          <h2>${r ? esc(r.name) : 'Configure a route'}</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <form class="form-grid" onsubmit="submitRouteForm(event)">
+        <div class="field">
+          <label>Tenant</label>
+          ${tenantField}
+        </div>
+        <div class="field">
+          <label for="rMethod">Method</label>
+          <select id="rMethod">
+            ${methods.map((m) => `<option ${(r ? r.method === m : m === 'GET') ? 'selected' : ''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field full">
+          <label for="rName">Name</label>
+          <input id="rName" required value="${r ? esc(r.name) : ''}" placeholder="Orders API" />
+        </div>
+        <div class="field full">
+          <label for="rPath">Path</label>
+          <input id="rPath" class="mono" required value="${r ? esc(r.path) : ''}" placeholder="/v1/orders" />
+        </div>
+        <div class="field full">
+          <label for="rUpstream">Upstream URL</label>
+          <input id="rUpstream" class="mono" required value="${r ? esc(r.upstreamUrl) : ''}" placeholder="https://service.internal/orders" />
+        </div>
+        <div class="field">
+          <label for="rRate">Rate limit / min</label>
+          <input id="rRate" type="number" min="1" max="100000" required value="${r ? r.rateLimitPerMinute : 120}" />
+        </div>
+        <div class="field check-field">
+          <label class="check"><input id="rEnabled" type="checkbox" ${(!r || r.enabled) ? 'checked' : ''} /> Enabled</label>
+        </div>
+        ${r ? `
+        <div class="field full">
+          <label for="rSummary">Change summary</label>
+          <input id="rSummary" placeholder="What changed and why?" />
+        </div>` : ''}
+        <div id="modalError" class="form-error full"></div>
+        <div class="modal-actions full">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button id="modalSubmit" type="submit" class="btn btn-primary">${r ? 'Save new version' : 'Create route'}</button>
+        </div>
+      </form>`);
+  }
+
+  async function submitRouteForm(event) {
+    event.preventDefault();
+    const wasEdit = !!editingRoute;
+    const routeId = editingRoute && editingRoute.id;
+    const body = {
+      name: $('#rName').value.trim(),
+      path: $('#rPath').value.trim(),
+      method: $('#rMethod').value,
+      upstreamUrl: $('#rUpstream').value.trim(),
+      rateLimitPerMinute: Number($('#rRate').value),
+      enabled: $('#rEnabled').checked
+    };
+    if (wasEdit) {
+      const summary = $('#rSummary');
+      if (summary && summary.value.trim()) body.changeSummary = summary.value.trim();
+    }
+    const btn = $('#modalSubmit');
+    const err = $('#modalError');
+    err.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+      if (wasEdit) {
+        await api(`/api/routes/${routeId}`, { method: 'PUT', body });
+      } else {
+        const tenantId = $('#rTenant').value;
+        await api(`/api/tenants/${tenantId}/routes`, { method: 'POST', body });
+      }
+      closeModal();
+      toast(wasEdit ? 'Route updated (new version)' : 'Route created');
+      await refreshAll();
+    } catch (ex) {
+      err.textContent = ex.message;
+      if (btn) { btn.disabled = false; btn.textContent = wasEdit ? 'Save new version' : 'Create route'; }
+    }
+  }
+
+  function deleteRoute(id) {
+    const r = state.routes.find((x) => x.id === id);
+    if (!r) return;
+    openConfirm(`Delete ${r.method} ${r.path}?`, `Route "${r.name}" and its version history will be permanently removed.`, async () => {
+      await api(`/api/routes/${id}`, { method: 'DELETE' });
+      toast('Route deleted');
+      await refreshAll();
+    });
+  }
+
+  async function showVersions(id) {
+    const route = state.routes.find((x) => x.id === id);
+    openModal(`
+      <div class="modal-head">
+        <div><p class="eyebrow">Version history</p><h2>Loading...</h2></div>
+        <button class="icon-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>`);
+    try {
+      const versions = await api(`/api/routes/${id}/versions`);
+      const list = (Array.isArray(versions) ? versions : []).map((v) => `
+        <div class="version-item">
+          <div class="version-top">
+            <div><span class="badge info">v${v.versionNumber}</span> <strong>${esc(v.changeSummary || 'No summary')}</strong></div>
+            <span class="version-meta">${esc(v.changedBy)} &middot; ${esc(timeAgo(v.createdAt))}</span>
+          </div>
+          <div class="version-grid">
+            <div><label>Method</label><span class="badge method ${METHOD_CLASS[v.method] || ''}">${esc(v.method)}</span></div>
+            <div><label>Path</label><span class="mono">${esc(v.path)}</span></div>
+            <div><label>Upstream</label><span class="mono">${esc(v.upstreamUrl)}</span></div>
+            <div><label>Rate limit</label><span class="mono">${v.rateLimitPerMinute}/min</span></div>
+            <div><label>Status</label>${v.enabled ? '<span class="badge ok">Enabled</span>' : '<span class="badge mute">Disabled</span>'}</div>
+          </div>
+        </div>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Version history</p>
+            <h2>${esc(route ? route.name : 'Route')}</h2>
+          </div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="version-list">${list || '<p class="modal-text">No versions recorded.</p>'}</div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+        </div>`);
+    } catch (ex) {
+      toast(ex.message, true);
+    }
+  }
+
+  /* =========================================================================
+     Audit + Events
+     ========================================================================= */
+  function renderAudit() {
+    const body = $('#auditBody');
+    if (!body) return;
+    if (!state.audit.length) {
+      body.innerHTML = '<tr><td colspan="5" class="empty">No audit entries yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = state.audit.map((a) => `
+      <tr>
+        <td class="mono" style="font-size:12px;white-space:nowrap" title="${esc(fullTime(a.timestamp))}">${esc(timeAgo(a.timestamp))}</td>
+        <td><strong style="color:var(--ink)">${esc(a.actor)}</strong></td>
+        <td><span class="badge info">${esc(a.action)}</span></td>
+        <td class="mono" style="font-size:12px">${esc(a.entityType)}${a.entityId ? ' #' + a.entityId : ''}</td>
+        <td>${esc(a.summary)}</td>
+      </tr>`).join('');
+  }
+
+  function renderEvents() {
+    const banner = $('#eventsBanner');
+    const list = $('#eventsList');
+    if (!banner || !list) return;
+    const kafkaOn = !!(state.stats && state.stats.kafkaEnabled);
+    banner.innerHTML = kafkaOn
+      ? `<div class="banner on"><strong>Kafka publishing is ON.</strong>&nbsp;New configuration events are produced to the <span class="mono">gatekeeper.config-events</span> topic and mirrored here.</div>`
+      : `<div class="banner"><strong>Kafka broker not configured.</strong>&nbsp;Events are captured by the in-memory fallback stream. Set <span class="mono">KAFKA_ENABLED=true</span> and <span class="mono">KAFKA_BOOTSTRAP_SERVERS</span> to publish to Kafka.</div>`;
+
+    if (!state.events.length) {
+      list.innerHTML = '<div class="empty">No configuration events yet.</div>';
+      return;
+    }
+    list.innerHTML = state.events.map((e) => `
+      <div class="event-card">
+        <div class="event-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+        </div>
+        <div>
+          <div class="event-top">
+            <strong>${esc(e.action)}</strong>
+            ${e.version ? `<span class="badge info">v${e.version}</span>` : ''}
+            <span class="event-meta">${esc(timeAgo(e.timestamp))}</span>
+          </div>
+          <p class="event-detail">${esc(e.detail)}</p>
+          <div class="event-meta">
+            <span>tenant: <span class="mono">${esc(e.tenantSlug || '-')}</span></span>
+            <span class="sep">&middot;</span>
+            <span>route: ${esc(e.routeName || '-')}</span>
+            <span class="sep">&middot;</span>
+            <span>actor: ${esc(e.actor)}</span>
+            <span class="sep">&middot;</span>
+            <span class="mono" title="${esc(fullTime(e.timestamp))}">${esc(fullTime(e.timestamp))}</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  /* =========================================================================
+     Modal plumbing
+     ========================================================================= */
+  function openModal(html) {
+    $('#modalBox').innerHTML = html;
+    $('#modalRoot').classList.remove('hidden');
+    const firstInput = $('#modalBox input:not([disabled]), #modalBox select');
+    if (firstInput) setTimeout(() => firstInput.focus(), 30);
+  }
+
+  function closeModal() {
+    $('#modalRoot').classList.add('hidden');
+    $('#modalBox').innerHTML = '';
+    editingTenant = null;
+    editingRoute = null;
+    confirmHandler = null;
+  }
+
+  function openConfirm(title, message, handler) {
+    editingTenant = null;
+    editingRoute = null;
+    confirmHandler = handler;
+    openModal(`
+      <div class="modal-head">
+        <div><p class="eyebrow">Confirm</p><h2>${esc(title)}</h2></div>
+        <button class="icon-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-text">${esc(message)}</p>
+      <div id="modalError" class="form-error"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button id="confirmBtn" class="btn btn-danger" onclick="executeConfirm()">Delete permanently</button>
+      </div>`);
+  }
+
+  async function executeConfirm() {
+    const btn = $('#confirmBtn');
+    const err = $('#modalError');
+    const handler = confirmHandler;
+    if (btn) { btn.disabled = true; btn.textContent = 'Working...'; }
+    try {
+      if (handler) await handler();
+      closeModal();
+    } catch (ex) {
+      if (err) err.textContent = ex.message;
+      if (btn) { btn.disabled = false; btn.textContent = 'Delete permanently'; }
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('#modalRoot').classList.contains('hidden')) closeModal();
+  });
+
+  /* =========================================================================
+     Boot
+     ========================================================================= */
+  (async function init() {
+    if (store.token && store.user) {
+      try {
+        const me = await api('/api/auth/me');
+        store.user = { username: me.username, roles: me.roles || [] };
+        await enterApp();
+        return;
+      } catch (ex) {
+        // api() already logged out on 401; fall through to login screen.
+      }
+    }
+    $('#loginView').classList.remove('hidden');
+    $('#appView').classList.add('hidden');
+  })();
+</script>
+</body>
+</html>

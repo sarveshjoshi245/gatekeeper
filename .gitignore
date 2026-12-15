@@ -1,0 +1,24 @@
+# Build output
+target/
+*.jar
+*.war
+*.class
+
+# Logs
+*.log
+run.log
+run.err.log
+
+# IDE / editors
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Env / secrets (never commit keys)
+.env
+*.env
