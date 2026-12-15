@@ -6,7 +6,7 @@
 
 Built with Java 21 and Spring Boot 4. JWT auth, role-based access control, immutable route versions, an append-only audit log, and Kafka-compatible config events with a zero-broker in-memory fallback.
 
-[Source Code](https://github.com/sarveshjoshi245/gatekeeper)
+[Live Demo](https://gatekeeper-gamma-seven.vercel.app/) · [Source Code](https://github.com/sarveshjoshi245/gatekeeper)
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
@@ -102,7 +102,7 @@ Seeded demo accounts (in-memory demo only, never use these passwords for anythin
 | Messaging | Spring for Apache Kafka; off by default so the demo needs no broker |
 | Build | Maven |
 | Front end | Vanilla HTML / CSS / JS, no framework or build step |
-| Deployment | Container image on Vercel (`Dockerfile.vercel`) |
+| Deployment | Container image on Vercel (`Dockerfile.vercel`) — [live demo](https://gatekeeper-gamma-seven.vercel.app/) |
 
 ## API
 
