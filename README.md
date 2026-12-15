@@ -71,7 +71,7 @@ At startup a seeder creates three roles, three users, and a small demo estate (t
 - **Immutable version history** - every route create and update writes a `RouteVersion` snapshot of the full configuration, the change summary and who changed it. `GET /api/routes/{id}/versions` returns the timeline.
 - **Audit log** - every mutation appends an entry (actor, action, entity type, entity id, summary, timestamp). Recent entries are queryable.
 - **Config events** - every tenant/route change emits a `ConfigEvent`. Published to Kafka when enabled, always kept in a bounded in-memory buffer for the event stream view.
-- **Dashboard UI** - single-page control plane served by the app: overview stats, tenant and route tables, change-summary modal, version history viewer, audit log, live event stream, role-aware controls and demo-account quick login.
+- **Console UI** - a light single-page control plane served by the app: overview dashboard, tenant and route tables with search and filters, slide-over detail drawers, route version history with per-field diffs, audit log, event stream with a JSON payload inspector, a `Ctrl/⌘ K` command palette, JSON-backed modals with validation, role-aware controls, and one-click demo role sign-in.
 - **Dashboard API** - `GET /api/dashboard` returns tenant, route, audit and event counts plus whether Kafka publishing is on.
 
 ## Roles
@@ -194,7 +194,8 @@ gatekeeper/
 │                        # ConfigEventPublisher
 ├─ src/main/resources/
 │  ├─ application.properties   # H2, port from ${PORT}, JWT/Kafka env toggles
-│  └─ static/index.html        # Single-page control plane UI
+│  └─ static/                  # index.html (shell), app.css (design system),
+│                              # app.js (routing, rendering, REST client), favicon.svg
 ├─ Dockerfile.vercel           # Multi-stage image for Vercel's container runtime
 └─ pom.xml
 ```
@@ -207,7 +208,7 @@ Requires Java 21+ and Maven.
 mvn spring-boot:run
 ```
 
-Open http://localhost:8080 and sign in with one of the demo accounts, or click a demo chip on the login screen. No broker or external service is required.
+Open http://localhost:8080 and sign in with one of the demo accounts, or click a demo role row on the login screen to fill the form. Once inside, press `Ctrl+K` (`⌘K` on macOS) to open the command palette. No broker or external service is required.
 
 Configuration is environment-driven:
 
@@ -233,12 +234,14 @@ Because the demo uses H2 in memory, every cold start reseeds the sample estate. 
 - **Kafka off by default, pluggable on.** A portfolio demo that requires a broker is a demo nobody runs. Events always go to an in-memory buffer and the publisher is a thin abstraction over `KafkaTemplate`; flip one env var for real publishing. Production would favour the outbox pattern so a DB commit and an event never diverge.
 - **In-memory H2.** Zero setup locally and on a free host, with real JPA entities and transactions underneath. Swapping the datasource is a properties change, not a rewrite.
 - **Stateless JWT.** No server session store, horizontal scaling is trivial. Tokens live one hour; rotating the signing key invalidates all sessions. The trade-off (no immediate revocation list) is acceptable at this scope and noted for production.
-- **Vanilla JS front end.** No build step, one static file, and the UI consumes the same public API a third-party client would - so the API contract stays honest.
+- **Vanilla JS front end.** No framework or build step, just static files, and the UI consumes the same public API a third-party client would - so the API contract stays honest.
 - **Validation in the service layer.** Paths must start with `/`, methods come from a fixed set, upstream URLs must be http(s), rate limits are bounded, slugs are normalized and conflicts return `409`. Errors surface as a consistent JSON body.
 
 ## Verification
 
 A 26-check API script (`gatekeeper_test.ps1`, run against a live instance) exercises authentication failures, all three roles, tenant/route CRUD, version snapshots, audit and event population, duplicate-slug conflicts, validation errors, registration and `/api/auth/me`. All 26 checks pass.
+
+The console was also driven end to end in headless Chrome (25 checks, zero console errors): sign-in, every view, drawers and version diffs, `Ctrl+K` palette filtering, creating and editing a route through the UI, delete confirmation, mobile layout at 390px, and viewer-role restrictions.
 
 ## Roadmap
 

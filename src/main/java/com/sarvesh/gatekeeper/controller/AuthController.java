@@ -51,6 +51,7 @@ public class AuthController {
         String token = jwtService.generateToken(authentication);
         List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority != null && authority.startsWith("ROLE_"))
                 .sorted()
                 .toList();
 

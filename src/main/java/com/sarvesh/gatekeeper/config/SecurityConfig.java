@@ -60,7 +60,8 @@ public class SecurityConfig {
         httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/favicon.ico", "/error").permitAll()
+                        .requestMatchers("/", "/index.html", "/favicon.ico", "/favicon.svg",
+                                "/app.css", "/app.js", "/error").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                         // Read access for every authenticated role.
                         .requestMatchers(HttpMethod.GET, "/api/**")
